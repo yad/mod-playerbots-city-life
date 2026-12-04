@@ -5,22 +5,22 @@
  */
 
 #include "CityLifeMgr.h"
+
+#include "AreaDefines.h"
+#include "BattlefieldMgr.h"
+#include "Chat.h"
 #include "CityLifeCustomActivities.h"
 #include "CityLifeCustomAppearance.h"
 #include "CityLifeCustomBotPool.h"
 #include "CityLifeCustomSocial.h"
 #include "CityLifeHumanBehavior.h"
 #include "CityLifeQuesting.h"
-#include "LifeBotReservation.h"
-
-#include "AreaDefines.h"
-#include "BattlefieldMgr.h"
-#include "Chat.h"
 #include "Config.h"
 #include "DatabaseEnv.h"
 #include "DBCStores.h"
 #include "GameTime.h"
 #include "Group.h"
+#include "LifeBotReservation.h"
 #include "Log.h"
 #include "Map.h"
 #include "MapMgr.h"
@@ -36,6 +36,7 @@
 #include "Random.h"
 #include "RandomPlayerbotMgr.h"
 #include "SharedDefines.h"
+#include "SpawnData.h"
 #include "WorldSession.h"
 
 #include <algorithm>
@@ -529,7 +530,7 @@ namespace CityLife
         }
 
         if (_npcClearance > 0.0f)
-            LOG_INFO("module", "[CityLife] {} NPC and mailbox spawns within {:.1f} yd clearance of city spots.",
+            LOG_INFO("module", "[CityLife] Indexed {} NPC and mailbox blockers within {:.1f} yd clearance.",
                 CollectNpcBlockers(hubs), _npcClearance);
 
         _hubs.swap(hubs);
@@ -841,10 +842,7 @@ namespace CityLife
         return hubs;
     }
 
-    // The seed anchors most spots exactly on an NPC
-    // (bankers, auctioneers, fishing trainers). Fishing hands out the spot centre first, so a fisher
-    // could stand inside the Dalaran fishing trainer for hours. Collect the static creature spawns around every spot
-    // once per load; AssignSpot then rejects destinations inside the clearance.
+    // Collect static creature spawns near each spot once per load; AssignSpot rejects destinations inside the clearance.
     uint32 Manager::CollectNpcBlockers(std::vector<Hub>& hubs) const
     {
         uint32 blockers = 0;

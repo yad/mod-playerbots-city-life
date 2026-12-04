@@ -14,6 +14,20 @@ WHERE `hub_id` IN (SELECT `id` FROM `city_life_hub`
   AND `category`='fishing'
   AND ABS(`radius`-1)<0.01;
 
-UPDATE `city_life_spot` SET `radius`=7
-WHERE `category`='flight'
-  AND (ABS(`radius`-2)<0.01 OR ABS(`radius`-5)<0.01 OR ABS(`radius`-6)<0.01);
+UPDATE `city_life_spot` AS `spot`
+INNER JOIN `city_life_hub` AS `hub` ON `hub`.`id`=`spot`.`hub_id` SET `spot`.`radius`=7
+WHERE `spot`.`category`='flight'
+  AND (
+    (`hub`.`name` IN ('Stormwind','Orgrimmar','Ironforge','Undercity','ThunderBluff','Exodar','Silvermoon',
+                      'Shattrath','Dalaran','Gadgetzan','HonorHold','Thrallmar','Darkshire')
+      AND `spot`.`name`='FlightMaster')
+    OR (`hub`.`name`='SentinelHill' AND `spot`.`name`='Thor')
+    OR (`hub`.`name`='MenethilHarbor' AND `spot`.`name`='ShelleiBrondir')
+    OR (`hub`.`name`='Auberdine' AND `spot`.`name`='CaylaisMoonfeather')
+    OR (`hub`.`name`='Crossroads' AND `spot`.`name`='Devrak')
+    OR (`hub`.`name`='Stonard' AND `spot`.`name`='Breyk')
+    OR (`hub`.`name`='CampTaurajo' AND `spot`.`name`='OmusaThunderhorn')
+    OR (`hub`.`name`='Ratchet' AND `spot`.`name`='Bragok')
+    OR (`hub`.`name`='LightsHopeChapel' AND `spot`.`name`='KhaelynSteelwing')
+  )
+  AND (ABS(`spot`.`radius`-2)<0.01 OR ABS(`spot`.`radius`-5)<0.01 OR ABS(`spot`.`radius`-6)<0.01);
