@@ -700,6 +700,37 @@ namespace CityLife
         }
     }
 
+    Item* CustomAppearance::RestoreOriginalFromDB(Player* player, EquipmentRecord const& record)
+    {
+        QueryResult result = CharacterDatabase.Query(
+            "SELECT creatorGuid,giftCreatorGuid,count,duration,charges,flags,enchantments,"
+            "randomPropertyId,durability,playedTime,text,owner_guid,itemEntry "
+            "FROM item_instance WHERE guid={} AND owner_guid={}",
+            record.OriginalGuid, player->GetGUID().GetCounter());
+        if (!result)
+            return nullptr;
+
+        Field* fields = result->Fetch();
+        uint32 itemEntry = fields[12].Get<uint32>();
+        uint32 count = fields[2].Get<uint32>();
+        if (!count)
+            return nullptr;
+
+        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemEntry);
+        if (!proto)
+            return nullptr;
+
+        Item* original = Item::CreateItem(itemEntry, count, player);
+        if (!original || !original->LoadFromDB(record.OriginalGuid, player->GetGUID(), fields, itemEntry))
+        {
+            delete original;
+            return nullptr;
+        }
+
+        original->SetState(ITEM_NEW, player);
+        return original;
+    }
+
     bool CustomAppearance::RestoreEquipment(Player* player, std::vector<EquipmentRecord> const& records)
     {
         bool complete = true;
@@ -735,9 +766,21 @@ namespace CityLife
             Item* original = player->GetItemByGuid(ObjectGuid::Create<HighGuid::Item>(record.OriginalGuid));
             if (!original)
             {
-                LOG_ERROR("module", "[CityLife.Custom] Original item {} missing for {}; recovery journal retained.",
+                original = RestoreOriginalFromDB(player, record);
+                if (!original)
+                {
+                    LOG_ERROR("module", "[CityLife.Custom] Original item {} missing for {}; recovery journal retained.",
+                        record.OriginalGuid, player->GetGUID().ToString());
+                    complete = false;
+                    continue;
+                }
+
+                LOG_INFO("module", "[CityLife.Custom] Recovered original item {} from item_instance for {};",
                     record.OriginalGuid, player->GetGUID().ToString());
-                complete = false;
+            }
+            if (original->GetPos() == NULL_SLOT)
+            {
+                player->EquipItem(EquipmentPosition(record.Slot), original, true);
                 continue;
             }
             if (original->GetPos() == EquipmentPosition(record.Slot))

@@ -78,6 +78,7 @@ namespace CityLife
         std::vector<Outfit const*> UsableOutfits(Player* player, CustomRole role) const;
         Outfit const* FishingOutfit() const;
         bool RestoreEquipment(Player* player, std::vector<EquipmentRecord> const& records);
+        Item* RestoreOriginalFromDB(Player* player, EquipmentRecord const& record);
         bool JournalExists(uint32 guidLow) const;
 
         bool _databaseReady = false;
