@@ -6,6 +6,7 @@
 
 #include "PvPLifeMgr.h"
 
+#include "CityLifeChatLocale.h"
 #include "LifeBotReservation.h"
 
 #include "Chat.h"
@@ -1020,9 +1021,9 @@ namespace PvPLife
         {
             cursor += e.Weight;
             if (roll <= cursor)
-                return e.Text;
+                return CityLife::LocalizeChatText(e.Text);
         }
-        return entries.empty() ? std::string() : entries.front().Text;
+        return entries.empty() ? std::string() : CityLife::LocalizeChatText(entries.front().Text);
     }
 
     void Manager::ScheduleEventChat(ActiveEvent const& event)

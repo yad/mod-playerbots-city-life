@@ -6,6 +6,8 @@
 
 #include "CityLifeCustomSocial.h"
 
+#include "CityLifeChatLocale.h"
+
 #include "Config.h"
 #include "DatabaseEnv.h"
 #include "GameTime.h"
@@ -226,7 +228,8 @@ namespace CityLife
         if (!ai)
             return false;
         speaker->HandleEmoteCommand(EMOTE_ONESHOT_TALK);
-        return line.Channel == 1 ? ai->Yell(line.Text) : ai->Say(line.Text);
+        std::string text = LocalizeChatText(line.Text);
+        return line.Channel == 1 ? ai->Yell(text) : ai->Say(text);
     }
 
     void CustomSocial::OnTextEmote(Player* sender, uint32 textEmote, ObjectGuid targetGuid)

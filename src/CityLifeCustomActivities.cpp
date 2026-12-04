@@ -5,8 +5,9 @@
  */
 
 #include "CityLifeCustomActivities.h"
-#include "CityLifeCustomAppearance.h"
 #include "CityLifeBeggarTrade.h"
+#include "CityLifeChatLocale.h"
+#include "CityLifeCustomAppearance.h"
 #include "LifeBotReservation.h"
 
 #include "Config.h"
@@ -629,10 +630,11 @@ namespace CityLife
         }
         if (PlayerbotAI* ai = GET_PLAYERBOT_AI(player))
         {
+            std::string text = LocalizeChatText(chosen->Text);
             if (urand(1, 100) <= settings.YellChance)
-                ai->Yell(chosen->Text);
+                ai->Yell(text);
             else
-                ai->Say(chosen->Text);
+                ai->Say(text);
         }
         if (state.Role == CustomRole::Beggar)
         {

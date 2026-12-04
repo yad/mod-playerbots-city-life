@@ -194,14 +194,18 @@ The bundled faction-specific Wintergrasp hubs maintain their own reserved popula
    `data/sql/manual/characters_city_life_custom_bots.sql` to CHARACTERS. These add Custom data,
    equipment recovery and a managed-character registry; installation does not modify inventories.
    `world_city_life_legendary_stormwind.sql` updates the older default Stormwind Legendary plaza position/facing.
-5. Apply `data/sql/manual/world_city_life_fishing.sql` to WORLD for the expanded Fishing Life
+5. To enable the optional French chat translations, apply
+   `data/sql/manual/world_city_life_frfr.sql` to WORLD after installing the Custom and/or PvP chat data.
+   Bot chat uses frFR when it is the most common locale among Playerbots sessions; untranslated text and other
+   locales use the original English. Chat is shared, so the selected locale applies to nearby listeners alike.
+6. Apply `data/sql/manual/world_city_life_fishing.sql` to WORLD for the expanded Fishing Life
    locations. It preserves the original fishing hub identities and adds new named anchors.
    Apply `world_city_life_fishing_spacing.sql` for clearance around the original Stormwind trainer point.
-6. Copy `conf/mod_playerbots_city_life.conf.dist` to your worldserver modules configuration area as
+7. Copy `conf/mod_playerbots_city_life.conf.dist` to your worldserver modules configuration area as
    `mod_playerbots_city_life.conf`. This is the only distributed module config. All old `CityLife.*`
    and `PvPLife.*` names and values are retained, except former `CityLife.Custom.Fishing.*`
    options now use `FishingLife.*`. The merge utility migrates those fishing values.
-7. Reconfigure CMake, rebuild, then restart worldserver so the new binary discovers the sources and
+8. Reconfigure CMake, rebuild, then restart worldserver so the new binary discovers the sources and
    the single configuration filename.
 
 SQL files install location data; routine on/off and population adjustments are made in the config.
